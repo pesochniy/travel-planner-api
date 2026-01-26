@@ -14,6 +14,7 @@ func main() {
 	mux.HandleFunc("/echo", handler.Echo)
 	mux.HandleFunc("POST /login", handler.Login)
 	mux.Handle("GET /protected", middleware.Auth(http.HandlerFunc(handler.Protected)))
+	mux.Handle("POST /trips", middleware.Auth(http.HandlerFunc(handler.CreateTrip)))
 	log.Println("server started on :8080 :)")
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
