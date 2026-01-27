@@ -89,3 +89,28 @@ func GetTrips(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	w.Write(data)
 }
+
+func DeleteTrip(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromContext(r.Context())
+	if !ok {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	id := r.PathValue("id")
+	if id == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	trips := storage.TripsByUser[userID]
+	for i, t := range trips {
+		if t.ID == id {
+			trips = append(trips[:i], trips[i+1:]...)
+			storage.TripsByUser[userID] = trips
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+	}
+	w.WriteHeader(http.StatusNotFound)
+
+}
