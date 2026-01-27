@@ -14,6 +14,13 @@ type CreateTripRequest struct {
 	EndDate   string `json:"end_date"`
 }
 
+type TripResponse struct {
+	ID        string `json:"id"`
+	Country   string `json:"country"`
+	StartDate string `json:"start_date"`
+	EndDate   string `json:"end_date"`
+}
+
 func CreateTrip(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, ok := middleware.UserIDFromContext(ctx)
@@ -51,4 +58,34 @@ func CreateTrip(w http.ResponseWriter, r *http.Request) {
 	)
 
 	w.WriteHeader(http.StatusCreated)
+}
+
+func GetTrips(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromContext(r.Context())
+	if !ok {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	trips := storage.TripsByUser[userID]
+
+	resp := make([]TripResponse, 0, len(trips))
+	for _, t := range trips {
+		resp = append(resp, TripResponse{
+			ID:        t.ID,
+			Country:   t.Country,
+			StartDate: t.StartDate,
+			EndDate:   t.EndDate,
+		})
+	}
+
+	data, err := json.Marshal(resp)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write(data)
 }
