@@ -6,6 +6,8 @@ import (
 	"travel-planner-api/internal/domain"
 	"travel-planner-api/internal/middleware"
 	"travel-planner-api/internal/storage"
+
+	"github.com/google/uuid"
 )
 
 type CreateTripRequest struct {
@@ -60,7 +62,7 @@ func (h *TripHandler) CreateTrip(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	trip := domain.Trip{
-		ID:        "trip_1",
+		ID:        uuid.NewString(),
 		Country:   req.Country,
 		StartDate: req.StartDate,
 		EndDate:   req.EndDate,
