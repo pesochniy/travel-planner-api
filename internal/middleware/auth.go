@@ -4,38 +4,49 @@ import (
 	"context"
 	"net/http"
 	"strings"
+	"travel-planner-api/internal/storage"
 )
 
 type userContextKey struct{}
 
-func Auth(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		authHeader := r.Header.Get("Authorization")
-		if authHeader == "" {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
+type userIDKeyType struct{}
 
-		if !strings.HasPrefix(authHeader, "Bearer ") {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
+var userIDKey = userIDKeyType{}
 
-		token := strings.TrimPrefix(authHeader, "Bearer ")
-		if token != "ok" {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
+func Auth(tokenStore storage.TokenStore) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			authHeader := r.Header.Get("Authorization")
+			if authHeader == "" {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
 
-		ctx := r.Context()
-		ctx = context.WithValue(ctx, userContextKey{}, "user-id-1")
-		r = r.WithContext(ctx)
-		next.ServeHTTP(w, r)
-	})
+			const prefix = "Bearer "
+			if !strings.HasPrefix(authHeader, prefix) {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
 
+			token := strings.TrimPrefix(authHeader, prefix)
+			if token == "" {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+
+			userID, err := tokenStore.GetUserID(token)
+			if err != nil {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+
+			ctx := context.WithValue(r.Context(), userIDKey, userID)
+			next.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
 }
 
 func UserIDFromContext(ctx context.Context) (string, bool) {
-	userID, ok := ctx.Value(userContextKey{}).(string)
+	userID, ok := ctx.Value(userIDKey).(string)
 	return userID, ok
 }
