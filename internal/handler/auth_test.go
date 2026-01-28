@@ -142,3 +142,80 @@ func TestLogin_UserNotFound(t *testing.T) {
 		t.Fatalf("expected status 401, got %d", rr.Code)
 	}
 }
+
+func TestRegister_Success(t *testing.T) {
+	userStore := storage.NewInMemoryUserStore()
+	tokenStore := storage.NewInMemoryTokenStore()
+
+	authHandler := NewAuthHandler(userStore, tokenStore)
+
+	body := RegisterRequest{
+		Username: "pasha",
+		Password: "314",
+	}
+
+	data, err := json.Marshal(body)
+	if err != nil {
+		t.Fatalf("failed to marshal body: %v", err)
+	}
+
+	req := httptest.NewRequest(
+		http.MethodPost,
+		"/register",
+		bytes.NewReader(data),
+	)
+
+	rr := httptest.NewRecorder()
+
+	authHandler.Register(rr, req)
+
+	if rr.Code != http.StatusCreated {
+		t.Fatalf("expected status 201, got %d", rr.Code)
+	}
+
+	user, err := userStore.FindByUsername("pasha")
+	if err != nil {
+		t.Fatalf("expected user to be created, got error: %v", err)
+	}
+	if user.Username != "pasha" {
+		t.Fatalf("unexpected username: %s", user.Username)
+	}
+
+}
+
+func TestRegister_DuplicateUsername(t *testing.T) {
+	userStore := storage.NewInMemoryUserStore()
+	tokenStore := storage.NewInMemoryTokenStore()
+
+	authHandler := NewAuthHandler(userStore, tokenStore)
+
+	err := userStore.Create(domain.User{
+		ID:       "user-1",
+		Username: "pasha",
+		Password: "314",
+	})
+
+	body := RegisterRequest{
+		Username: "pasha",
+		Password: "314",
+	}
+
+	data, err := json.Marshal(body)
+	if err != nil {
+		t.Fatalf("failed to marshal body: %v", err)
+	}
+
+	req := httptest.NewRequest(
+		http.MethodPost,
+		"/register",
+		bytes.NewReader(data),
+	)
+
+	rr := httptest.NewRecorder()
+
+	authHandler.Register(rr, req)
+
+	if rr.Code != http.StatusConflict {
+		t.Fatalf("expected status 409, got %d", rr.Code)
+	}
+}
