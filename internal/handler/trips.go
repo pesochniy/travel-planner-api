@@ -27,7 +27,17 @@ type TripResponse struct {
 	EndDate   string `json:"end_date"`
 }
 
-func CreateTrip(w http.ResponseWriter, r *http.Request) {
+type TripHandler struct {
+	store storage.TripStore
+}
+
+func NewTripHandler(store storage.TripStore) *TripHandler {
+	return &TripHandler{
+		store: store,
+	}
+}
+
+func (h *TripHandler) CreateTrip(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, ok := middleware.UserIDFromContext(ctx)
 	if !ok {
@@ -49,7 +59,6 @@ func CreateTrip(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-
 	trip := domain.Trip{
 		ID:        "trip_1",
 		Country:   req.Country,
@@ -58,23 +67,22 @@ func CreateTrip(w http.ResponseWriter, r *http.Request) {
 		UserID:    userID,
 	}
 
-	storage.TripsByUser[userID] = append(
-		storage.TripsByUser[userID],
-		trip,
-	)
-
+	h.store.Create(trip)
 	w.WriteHeader(http.StatusCreated)
 }
 
-func GetTrips(w http.ResponseWriter, r *http.Request) {
+func (h *TripHandler) GetTrips(w http.ResponseWriter, r *http.Request) {
 	userID, ok := middleware.UserIDFromContext(r.Context())
 	if !ok {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
-	trips := storage.TripsByUser[userID]
-
+	trips, err := h.store.ListByUser(userID)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
 	resp := make([]TripResponse, 0, len(trips))
 	for _, t := range trips {
 		resp = append(resp, TripResponse{
@@ -96,7 +104,7 @@ func GetTrips(w http.ResponseWriter, r *http.Request) {
 	w.Write(data)
 }
 
-func DeleteTrip(w http.ResponseWriter, r *http.Request) {
+func (h *TripHandler) DeleteTrip(w http.ResponseWriter, r *http.Request) {
 	userID, ok := middleware.UserIDFromContext(r.Context())
 	if !ok {
 		w.WriteHeader(http.StatusInternalServerError)
@@ -108,19 +116,17 @@ func DeleteTrip(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	trips := storage.TripsByUser[userID]
-	for i, t := range trips {
-		if t.ID == id {
-			trips = append(trips[:i], trips[i+1:]...)
-			storage.TripsByUser[userID] = trips
-			w.WriteHeader(http.StatusNoContent)
-			return
-		}
+	err := h.store.Delete(userID, id)
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		return
 	}
-	w.WriteHeader(http.StatusNotFound)
+
+	w.WriteHeader(http.StatusNoContent)
 
 }
-func UpdateTrip(w http.ResponseWriter, r *http.Request) {
+
+func (h *TripHandler) UpdateTrip(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, ok := middleware.UserIDFromContext(ctx)
 	if !ok {
@@ -148,19 +154,17 @@ func UpdateTrip(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	trips := storage.TripsByUser[userID]
-
-	for i := range trips {
-		if trips[i].ID == id {
-			trips[i].Country = req.Country
-			trips[i].StartDate = req.StartDate
-			trips[i].EndDate = req.EndDate
-
-			storage.TripsByUser[userID] = trips
-			w.WriteHeader(http.StatusOK)
-			return
-		}
+	trip := domain.Trip{
+		ID:        id,
+		Country:   req.Country,
+		StartDate: req.StartDate,
+		EndDate:   req.EndDate,
+		UserID:    userID,
 	}
-
-	w.WriteHeader(http.StatusNotFound)
+	err = h.store.Update(trip)
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
 }
