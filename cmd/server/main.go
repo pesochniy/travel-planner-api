@@ -21,12 +21,8 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/health", handler.Health)
-	mux.HandleFunc("/echo", handler.Echo)
 	mux.Handle("POST /login", http.HandlerFunc(authHandler.Login))
 	mux.Handle("POST /register", http.HandlerFunc(authHandler.Register))
-
-	//mux.Handle("GET /protected", middleware.Auth(http.HandlerFunc(handler.Protected)))
 
 	mux.Handle("POST /trips", authMW(http.HandlerFunc(tripHandler.CreateTrip)))
 	mux.Handle("GET /trips", authMW(http.HandlerFunc(tripHandler.GetTrips)))
