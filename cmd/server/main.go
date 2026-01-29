@@ -1,20 +1,26 @@
 package main
 
 import (
+	"database/sql"
 	"log"
 	"net/http"
 	"travel-planner-api/internal/handler"
 	"travel-planner-api/internal/middleware"
-	"travel-planner-api/internal/storage"
+	"travel-planner-api/internal/storage/sqlite"
 )
 
 func main() {
+	db, err := sql.Open("sqlite3", "./app.db")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
 
-	userStore := storage.NewInMemoryUserStore()
-	tokenStore := storage.NewInMemoryTokenStore()
+	userStore := sqlite.NewSQLiteUserStore(db)
+	tokenStore := sqlite.NewSQLiteTokenStore(db)
+	tripStore := sqlite.NewSQLiteTripStore(db)
 
-	store := storage.NewInMemoryTripStore()
-	tripHandler := handler.NewTripHandler(store)
+	tripHandler := handler.NewTripHandler(tripStore)
 	authHandler := handler.NewAuthHandler(userStore, tokenStore)
 
 	authMW := middleware.Auth(tokenStore)
