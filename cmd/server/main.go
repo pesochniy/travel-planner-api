@@ -1,7 +1,6 @@
 package main
 
 import (
-	"database/sql"
 	"log"
 	"net/http"
 	"travel-planner-api/internal/handler"
@@ -10,7 +9,11 @@ import (
 )
 
 func main() {
-	db, err := sql.Open("sqlite3", "./app.db")
+
+	db, err := sqlite.Open(
+		"./app.db",
+		"./internal/storage/sqlite/schema.sql",
+	)
 	if err != nil {
 		log.Fatal(err)
 	}

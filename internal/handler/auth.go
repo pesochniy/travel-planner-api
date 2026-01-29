@@ -2,6 +2,8 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
+	"log"
 	"net/http"
 	"travel-planner-api/internal/domain"
 	"travel-planner-api/internal/storage"
@@ -28,6 +30,8 @@ type RegisterRequest struct {
 type LoginResponse struct {
 	Token string `json:"token"`
 }
+
+var ErrUserAlreadyExists = errors.New("user already exists")
 
 func NewAuthHandler(users storage.UserStore, tokens storage.TokenStore) *AuthHandler {
 	return &AuthHandler{
@@ -110,7 +114,12 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.users.Create(user); err != nil {
-		w.WriteHeader(http.StatusConflict)
+		log.Println("REGISTER ERROR:", err)
+		if errors.Is(err, ErrUserAlreadyExists) {
+			w.WriteHeader(http.StatusConflict)
+			return
+		}
+		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 

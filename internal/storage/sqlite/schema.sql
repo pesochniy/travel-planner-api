@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
-    usermane TEXT UNIQUE NOT NULL,
+    username TEXT UNIQUE NOT NULL,
     password_hash BLOB NOT NULL
 );
 

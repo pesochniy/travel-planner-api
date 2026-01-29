@@ -3,6 +3,7 @@ package sqlite
 import (
 	"database/sql"
 	"errors"
+	"strings"
 	"travel-planner-api/internal/domain"
 )
 
@@ -13,6 +14,9 @@ type SQLiteUserStore struct {
 type SQLiteTokenStore struct {
 	db *sql.DB
 }
+
+var ErrUserAlreadyExists = errors.New("user already exists")
+var ErrUserNotFound = errors.New("user not found")
 
 func NewSQLiteUserStore(db *sql.DB) *SQLiteUserStore {
 	return &SQLiteUserStore{
@@ -32,14 +36,15 @@ func (s *SQLiteUserStore) Create(user domain.User) error {
 		VALUES (?, ?, ?)
 	`
 
-	_, err := s.db.Exec(
-		query,
-		user.ID,
-		user.Username,
-		user.PasswordHash,
-	)
+	_, err := s.db.Exec(query, user.ID, user.Username, user.PasswordHash)
+	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE") {
+			return ErrUserAlreadyExists
+		}
+		return err
+	}
 
-	return err
+	return nil
 }
 
 func (s *SQLiteUserStore) FindByUsername(username string) (*domain.User, error) {
@@ -58,7 +63,7 @@ func (s *SQLiteUserStore) FindByUsername(username string) (*domain.User, error) 
 	)
 
 	if err == sql.ErrNoRows {
-		return nil, errors.New("user not found")
+		return nil, ErrUserNotFound
 	}
 	if err != nil {
 		return nil, err

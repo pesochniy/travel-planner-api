@@ -7,8 +7,8 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-func Open(path string) (*sql.DB, error) {
-	db, err := sql.Open("sqlite", path)
+func Open(dbPath string, schemaPath string) (*sql.DB, error) {
+	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
 		return nil, err
 	}
@@ -17,7 +17,7 @@ func Open(path string) (*sql.DB, error) {
 		return nil, err
 	}
 
-	schema, err := os.ReadFile("internal/storage/sqlite/schema.sql")
+	schema, err := os.ReadFile(schemaPath)
 	if err != nil {
 		return nil, err
 	}
