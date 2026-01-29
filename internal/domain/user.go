@@ -1,7 +1,7 @@
 package domain
 
 type User struct {
-	ID       string
-	Username string
-	Password string
+	ID           string
+	Username     string
+	PasswordHash []byte
 }

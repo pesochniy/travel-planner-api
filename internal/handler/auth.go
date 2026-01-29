@@ -7,6 +7,7 @@ import (
 	"travel-planner-api/internal/storage"
 
 	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type AuthHandler struct {
@@ -53,7 +54,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if user.Password != req.Password {
+	err = bcrypt.CompareHashAndPassword(
+		user.PasswordHash,
+		[]byte(req.Password),
+	)
+	if err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -89,10 +94,19 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	hash, err := bcrypt.GenerateFromPassword(
+		[]byte(req.Password),
+		bcrypt.DefaultCost,
+	)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
 	user := domain.User{
-		ID:       uuid.NewString(),
-		Username: req.Username,
-		Password: req.Password, // пока plaintext
+		ID:           uuid.NewString(),
+		Username:     req.Username,
+		PasswordHash: hash,
 	}
 
 	if err := h.users.Create(user); err != nil {

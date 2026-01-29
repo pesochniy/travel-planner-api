@@ -8,6 +8,8 @@ import (
 	"testing"
 	"travel-planner-api/internal/domain"
 	"travel-planner-api/internal/storage"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 func TestLogin_Success(t *testing.T) {
@@ -16,10 +18,12 @@ func TestLogin_Success(t *testing.T) {
 
 	authHandler := NewAuthHandler(userStore, tokenStore)
 
+	hash, _ := bcrypt.GenerateFromPassword([]byte("123"), bcrypt.DefaultCost)
+
 	err := userStore.Create(domain.User{
-		ID:       "user-1",
-		Username: "pasha",
-		Password: "123",
+		ID:           "user-1",
+		Username:     "pasha",
+		PasswordHash: hash,
 	})
 	if err != nil {
 		t.Fatalf("failed to create user: %v", err)
@@ -67,10 +71,12 @@ func TestLogin_WrongPassword(t *testing.T) {
 
 	authHandler := NewAuthHandler(userStore, tokenStore)
 
+	hash, _ := bcrypt.GenerateFromPassword([]byte("123"), bcrypt.DefaultCost)
+
 	err := userStore.Create(domain.User{
-		ID:       "user-1",
-		Username: "pasha",
-		Password: "123",
+		ID:           "user-1",
+		Username:     "pasha",
+		PasswordHash: hash,
 	})
 	if err != nil {
 		t.Fatalf("failed to create user: %v", err)
@@ -108,10 +114,12 @@ func TestLogin_UserNotFound(t *testing.T) {
 
 	authHandler := NewAuthHandler(userStore, tokenStore)
 
+	hash, _ := bcrypt.GenerateFromPassword([]byte("123"), bcrypt.DefaultCost)
+
 	err := userStore.Create(domain.User{
-		ID:       "user-1",
-		Username: "pasha",
-		Password: "123",
+		ID:           "user-1",
+		Username:     "pasha",
+		PasswordHash: hash,
 	})
 	if err != nil {
 		t.Fatalf("failed to create user: %v", err)
@@ -189,10 +197,12 @@ func TestRegister_DuplicateUsername(t *testing.T) {
 
 	authHandler := NewAuthHandler(userStore, tokenStore)
 
+	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
+
 	err := userStore.Create(domain.User{
-		ID:       "user-1",
-		Username: "pasha",
-		Password: "314",
+		ID:           "user-1",
+		Username:     "pasha",
+		PasswordHash: hash,
 	})
 
 	body := RegisterRequest{

@@ -9,6 +9,8 @@ import (
 	"travel-planner-api/internal/domain"
 	"travel-planner-api/internal/middleware"
 	"travel-planner-api/internal/storage"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 func TestCreateTrip_Success(t *testing.T) {
@@ -19,10 +21,12 @@ func TestCreateTrip_Success(t *testing.T) {
 	tripHandler := NewTripHandler(tripStore)
 	authMW := middleware.Auth(tokenStore)
 
+	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
+
 	user := domain.User{
-		ID:       "user-1",
-		Username: "pasha",
-		Password: "123",
+		ID:           "user-1",
+		Username:     "pasha",
+		PasswordHash: hash,
 	}
 	if err := userStore.Create(user); err != nil {
 		t.Fatalf("failed to create user: %v", err)
@@ -73,10 +77,12 @@ func TestGetTrips_Success(t *testing.T) {
 	tripHandler := NewTripHandler(tripStore)
 	authMW := middleware.Auth(tokenStore)
 
+	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
+
 	user := domain.User{
-		ID:       "user-1",
-		Username: "pasha",
-		Password: "314",
+		ID:           "user-1",
+		Username:     "pasha",
+		PasswordHash: hash,
 	}
 	if err := userStore.Create(user); err != nil {
 		t.Fatalf("failed to create user: %v", err)
@@ -138,10 +144,12 @@ func TestUpdateTrip_Success(t *testing.T) {
 	tripHandler := NewTripHandler(tripStore)
 	authMW := middleware.Auth(tokenStore)
 
+	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
+
 	user := domain.User{
-		ID:       "user-1",
-		Username: "pasha",
-		Password: "314",
+		ID:           "user-1",
+		Username:     "pasha",
+		PasswordHash: hash,
 	}
 	if err := userStore.Create(user); err != nil {
 		t.Fatalf("failed to create user: %v", err)
@@ -207,10 +215,12 @@ func TestDeleteTrip_Success(t *testing.T) {
 	tripHandler := NewTripHandler(tripStore)
 	authMW := middleware.Auth(tokenStore)
 
+	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
+
 	user := domain.User{
-		ID:       "user-1",
-		Username: "pasha",
-		Password: "314",
+		ID:           "user-1",
+		Username:     "pasha",
+		PasswordHash: hash,
 	}
 	if err := userStore.Create(user); err != nil {
 		t.Fatalf("failed to create user: %v", err)
