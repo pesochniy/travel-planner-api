@@ -1,6 +1,8 @@
 package storage
 
-import "travel-planner-api/internal/domain"
+import (
+	"travel-planner-api/internal/domain"
+)
 
 type TripStore interface {
 	Create(trip domain.Trip) error
