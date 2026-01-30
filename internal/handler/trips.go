@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"travel-planner-api/internal/domain"
 	"travel-planner-api/internal/middleware"
-	"travel-planner-api/internal/storage"
+	"travel-planner-api/internal/service"
 
 	"github.com/google/uuid"
 )
@@ -30,12 +30,12 @@ type TripResponse struct {
 }
 
 type TripHandler struct {
-	store storage.TripStore
+	service *service.TripService
 }
 
-func NewTripHandler(store storage.TripStore) *TripHandler {
+func NewTripHandler(service *service.TripService) *TripHandler {
 	return &TripHandler{
-		store: store,
+		service: service,
 	}
 }
 
@@ -69,7 +69,18 @@ func (h *TripHandler) CreateTrip(w http.ResponseWriter, r *http.Request) {
 		UserID:    userID,
 	}
 
-	h.store.Create(trip)
+	err = h.service.CreateTrip(trip)
+	if err != nil {
+		switch err {
+		case service.ErrTripOverlap:
+			w.WriteHeader(http.StatusConflict)
+		case service.ErrEndBeforeStart:
+			w.WriteHeader(http.StatusBadRequest)
+		default:
+			w.WriteHeader(http.StatusInternalServerError)
+		}
+		return
+	}
 	w.WriteHeader(http.StatusCreated)
 }
 
@@ -80,7 +91,7 @@ func (h *TripHandler) GetTrips(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	trips, err := h.store.ListByUser(userID)
+	trips, err := h.service.GetTrips(userID)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
@@ -118,7 +129,7 @@ func (h *TripHandler) DeleteTrip(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.store.Delete(userID, id)
+	err := h.service.DeleteTrip(userID, id)
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
 		return
@@ -163,7 +174,7 @@ func (h *TripHandler) UpdateTrip(w http.ResponseWriter, r *http.Request) {
 		EndDate:   req.EndDate,
 		UserID:    userID,
 	}
-	err = h.store.Update(trip)
+	err = h.service.UpdateTrip(trip)
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
 		return

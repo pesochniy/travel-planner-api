@@ -8,6 +8,7 @@ import (
 	"testing"
 	"travel-planner-api/internal/domain"
 	"travel-planner-api/internal/middleware"
+	"travel-planner-api/internal/service"
 	"travel-planner-api/internal/storage"
 
 	"golang.org/x/crypto/bcrypt"
@@ -17,8 +18,8 @@ func TestCreateTrip_Success(t *testing.T) {
 	userStore := storage.NewInMemoryUserStore()
 	tokenStore := storage.NewInMemoryTokenStore()
 	tripStore := storage.NewInMemoryTripStore()
-
-	tripHandler := NewTripHandler(tripStore)
+	tripService := service.NewTripService(tripStore)
+	tripHandler := NewTripHandler(tripService)
 	authMW := middleware.Auth(tokenStore)
 
 	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
@@ -73,8 +74,8 @@ func TestGetTrips_Success(t *testing.T) {
 	userStore := storage.NewInMemoryUserStore()
 	tokenStore := storage.NewInMemoryTokenStore()
 	tripStore := storage.NewInMemoryTripStore()
-
-	tripHandler := NewTripHandler(tripStore)
+	tripService := service.NewTripService(tripStore)
+	tripHandler := NewTripHandler(tripService)
 	authMW := middleware.Auth(tokenStore)
 
 	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
@@ -140,8 +141,8 @@ func TestUpdateTrip_Success(t *testing.T) {
 	userStore := storage.NewInMemoryUserStore()
 	tokenStore := storage.NewInMemoryTokenStore()
 	tripStore := storage.NewInMemoryTripStore()
-
-	tripHandler := NewTripHandler(tripStore)
+	tripService := service.NewTripService(tripStore)
+	tripHandler := NewTripHandler(tripService)
 	authMW := middleware.Auth(tokenStore)
 
 	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
@@ -211,8 +212,8 @@ func TestDeleteTrip_Success(t *testing.T) {
 	userStore := storage.NewInMemoryUserStore()
 	tokenStore := storage.NewInMemoryTokenStore()
 	tripStore := storage.NewInMemoryTripStore()
-
-	tripHandler := NewTripHandler(tripStore)
+	tripService := service.NewTripService(tripStore)
+	tripHandler := NewTripHandler(tripService)
 	authMW := middleware.Auth(tokenStore)
 
 	hash, _ := bcrypt.GenerateFromPassword([]byte("314"), bcrypt.DefaultCost)
