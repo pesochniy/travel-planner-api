@@ -1,7 +1,6 @@
 package storage
 
 import (
-	"errors"
 	"travel-planner-api/internal/domain"
 )
 
@@ -17,7 +16,7 @@ func NewInMemoryUserStore() *InMemoryUserStore {
 
 func (s *InMemoryUserStore) Create(user domain.User) error {
 	if _, exists := s.users[user.Username]; exists {
-		return errors.New("user already exists")
+		return ErrUserAlreadyExists
 	}
 	s.users[user.Username] = user
 	return nil
@@ -26,7 +25,7 @@ func (s *InMemoryUserStore) Create(user domain.User) error {
 func (s *InMemoryUserStore) FindByUsername(username string) (*domain.User, error) {
 	user, exists := s.users[username]
 	if !exists {
-		return nil, errors.New("user not found")
+		return nil, ErrUserNotFound
 	}
 
 	return &user, nil

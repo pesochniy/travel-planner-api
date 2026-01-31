@@ -31,8 +31,6 @@ type LoginResponse struct {
 	Token string `json:"token"`
 }
 
-var ErrUserAlreadyExists = errors.New("user already exists")
-
 func NewAuthHandler(users storage.UserStore, tokens storage.TokenStore) *AuthHandler {
 	return &AuthHandler{
 		users:  users,
@@ -115,7 +113,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.users.Create(user); err != nil {
 		log.Println("REGISTER ERROR:", err)
-		if errors.Is(err, ErrUserAlreadyExists) {
+		if errors.Is(err, storage.ErrUserAlreadyExists) {
 			w.WriteHeader(http.StatusConflict)
 			return
 		}

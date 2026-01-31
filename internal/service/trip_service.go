@@ -24,11 +24,11 @@ func (s *TripService) CreateTrip(trip domain.Trip) error {
 
 	NT_StartDate, err := time.Parse("2006-01-02", trip.StartDate)
 	if err != nil {
-		return err
+		return ErrInvalidDate
 	}
 	NT_EndDate, err := time.Parse("2006-01-02", trip.EndDate)
 	if err != nil {
-		return err
+		return ErrInvalidDate
 	}
 	if NT_EndDate.Before(NT_StartDate) {
 		return ErrEndBeforeStart
@@ -37,11 +37,11 @@ func (s *TripService) CreateTrip(trip domain.Trip) error {
 	for i := range existingTrips {
 		ET_StartDate, err := time.Parse("2006-01-02", existingTrips[i].StartDate)
 		if err != nil {
-			return err
+			return ErrInvalidDate
 		}
 		ET_EndDate, err := time.Parse("2006-01-02", existingTrips[i].EndDate)
 		if err != nil {
-			return err
+			return ErrInvalidDate
 		}
 
 		if !(NT_StartDate.After(ET_EndDate) || NT_EndDate.Before(ET_StartDate)) {
