@@ -33,6 +33,10 @@ type TripHandler struct {
 	service *service.TripService
 }
 
+type TripStatsResponse struct {
+	TotalDays int `json:"total_days"`
+}
+
 func NewTripHandler(service *service.TripService) *TripHandler {
 	return &TripHandler{
 		service: service,
@@ -180,4 +184,32 @@ func (h *TripHandler) UpdateTrip(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusOK)
+}
+
+func (h *TripHandler) GetTripStats(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromContext(r.Context())
+	if !ok {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	totalDays, err := h.service.TotalDays(userID)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	resp := TripStatsResponse{
+		TotalDays: totalDays,
+	}
+
+	data, err := json.Marshal(resp)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write(data)
 }

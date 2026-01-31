@@ -63,3 +63,23 @@ func (s *TripService) UpdateTrip(trip domain.Trip) error {
 func (s *TripService) DeleteTrip(userID, tripID string) error {
 	return s.store.Delete(userID, tripID)
 }
+
+func (s *TripService) TotalDays(userID string) (int, error) {
+	trips, err := s.store.ListByUser(userID)
+	if err != nil {
+		return 0, err
+	}
+	sumDays := 0
+	for _, v := range trips {
+		startDate, err := time.Parse("2006-01-02", v.StartDate)
+		if err != nil {
+			return 0, err
+		}
+		endDate, err := time.Parse("2006-01-02", v.EndDate)
+		if err != nil {
+			return 0, err
+		}
+		sumDays += int(endDate.Sub(startDate).Hours()/24) + 1
+	}
+	return sumDays, nil
+}

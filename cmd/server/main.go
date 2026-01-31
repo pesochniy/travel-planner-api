@@ -41,6 +41,8 @@ func main() {
 	mux.Handle("PUT /trips/{id}", authMW(http.HandlerFunc(tripHandler.UpdateTrip)))
 	mux.Handle("DELETE /trips/{id}", authMW(http.HandlerFunc(tripHandler.DeleteTrip)))
 
+	mux.Handle("GET /trips/stats", authMW(http.HandlerFunc(tripHandler.GetTripStats)))
+
 	log.Println("server started on :8080 :)")
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
