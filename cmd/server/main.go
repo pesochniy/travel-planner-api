@@ -14,18 +14,33 @@ import (
 	"travel-planner-api/internal/storage/sqlite"
 )
 
-func main() {
+type Config struct {
+	HTTPAddr   string
+	SQLitePath string
+}
+
+func loadConfig() Config {
 	httpAddr := os.Getenv("HTTP_ADDR")
 	if httpAddr == "" {
 		httpAddr = ":8080"
 	}
+
 	sqlitePath := os.Getenv("SQLITE_PATH")
 	if sqlitePath == "" {
 		sqlitePath = "./app.db"
 	}
 
+	return Config{
+		HTTPAddr:   httpAddr,
+		SQLitePath: sqlitePath,
+	}
+}
+
+func main() {
+	cfg := loadConfig()
+
 	db, err := sqlite.Open(
-		sqlitePath,
+		cfg.SQLitePath,
 		"./internal/storage/sqlite/schema.sql",
 	)
 	if err != nil {
@@ -65,7 +80,7 @@ func main() {
 	mux.Handle("GET /trips/stats", authMW(http.HandlerFunc(tripHandler.GetTripStats)))
 
 	srv := &http.Server{
-		Addr:    httpAddr,
+		Addr:    cfg.HTTPAddr,
 		Handler: mux,
 	}
 
