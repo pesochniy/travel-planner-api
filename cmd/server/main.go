@@ -15,6 +15,10 @@ import (
 )
 
 func main() {
+	httpAddr := os.Getenv("HTTP_ADDR")
+	if httpAddr == "" {
+		httpAddr = ":8080"
+	}
 
 	db, err := sqlite.Open(
 		"./app.db",
@@ -49,7 +53,7 @@ func main() {
 	mux.Handle("GET /trips/stats", authMW(http.HandlerFunc(tripHandler.GetTripStats)))
 
 	srv := &http.Server{
-		Addr:    ":8080",
+		Addr:    httpAddr,
 		Handler: mux,
 	}
 
