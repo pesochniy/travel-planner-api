@@ -2,12 +2,11 @@ package sqlite
 
 import (
 	"database/sql"
-	"os"
 
 	_ "modernc.org/sqlite"
 )
 
-func Open(dbPath string, schemaPath string) (*sql.DB, error) {
+func Open(dbPath string) (*sql.DB, error) {
 	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
 		return nil, err
@@ -17,12 +16,7 @@ func Open(dbPath string, schemaPath string) (*sql.DB, error) {
 		return nil, err
 	}
 
-	schema, err := os.ReadFile(schemaPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if _, err := db.Exec(string(schema)); err != nil {
+	if _, err := db.Exec(schemaSQL); err != nil {
 		return nil, err
 	}
 

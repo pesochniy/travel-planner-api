@@ -39,10 +39,7 @@ func loadConfig() Config {
 func main() {
 	cfg := loadConfig()
 
-	db, err := sqlite.Open(
-		cfg.SQLitePath,
-		"./internal/storage/sqlite/schema.sql",
-	)
+	db, err := sqlite.Open(cfg.SQLitePath)
 	if err != nil {
 		log.Fatal(err)
 	}
