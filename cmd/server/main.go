@@ -19,15 +19,27 @@ func main() {
 	if httpAddr == "" {
 		httpAddr = ":8080"
 	}
+	sqlitePath := os.Getenv("SQLITE_PATH")
+	if sqlitePath == "" {
+		sqlitePath = "./app.db"
+	}
 
 	db, err := sqlite.Open(
-		"./app.db",
+		sqlitePath,
 		"./internal/storage/sqlite/schema.sql",
 	)
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer db.Close()
+
+	if _, err := db.Exec(`
+	PRAGMA journal_mode = WAL;
+	PRAGMA busy_timeout = 5000;
+	PRAGMA foreign_keys = ON;
+`); err != nil {
+		log.Fatal(err)
+	}
 
 	userStore := sqlite.NewSQLiteUserStore(db)
 	tokenStore := sqlite.NewSQLiteTokenStore(db)
