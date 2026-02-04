@@ -1,0 +1,13 @@
+
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SQLITE_PATH: /data/app.db
+    volumes:
+      - travel_api_data:/data
+
+volumes:
+  travel_api_data:

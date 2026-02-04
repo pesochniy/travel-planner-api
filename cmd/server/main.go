@@ -89,7 +89,6 @@ func main() {
 	defer stop()
 
 	go func() {
-		log.Println("server started on :8080 :)")
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("server error: %v", err)
 		}
@@ -97,14 +96,10 @@ func main() {
 
 	<-ctx.Done() // wait for Ctrl+C or SIGTERM
 
-	log.Println("shutting down server...")
-
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		log.Printf("graceful shutdown failed: %v", err)
-	} else {
-		log.Printf("graceful shutdown compleated! ;)")
 	}
 }
