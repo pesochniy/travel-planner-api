@@ -1,0 +1,5 @@
+FROM swaggerapi/swagger-ui
+
+ENV SWAGGER_JSON=/openapi/openapi.yaml
+
+COPY openapi/openapi.yaml /openapi/openapi.yaml

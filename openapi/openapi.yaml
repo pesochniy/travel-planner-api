@@ -6,7 +6,7 @@ info:
   version: "1.0.0"
 
 servers:
-  - url: http://localhost:8080
+  - url: https://travel-planner-api.fly.dev
 
 components:
   securitySchemes:
