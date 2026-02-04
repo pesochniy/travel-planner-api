@@ -3,7 +3,6 @@ package sqlite
 import (
 	"database/sql"
 	"errors"
-	"os"
 	"testing"
 	"travel-planner-api/internal/domain"
 	"travel-planner-api/internal/storage"
@@ -19,12 +18,7 @@ func openTestDB(t *testing.T) *sql.DB {
 		t.Fatalf("open db: %v", err)
 	}
 
-	schema, err := os.ReadFile("schema.sql")
-	if err != nil {
-		t.Fatalf("read schema: %v", err)
-	}
-
-	if _, err := db.Exec(string(schema)); err != nil {
+	if _, err := db.Exec(schemaSQL); err != nil {
 		t.Fatalf("apply schema: %v", err)
 	}
 

@@ -76,9 +76,10 @@ func main() {
 
 	mux.Handle("GET /trips/stats", authMW(http.HandlerFunc(tripHandler.GetTripStats)))
 
+	handler := middleware.CORS(mux)
 	srv := &http.Server{
 		Addr:    cfg.HTTPAddr,
-		Handler: mux,
+		Handler: handler,
 	}
 
 	ctx, stop := signal.NotifyContext(
