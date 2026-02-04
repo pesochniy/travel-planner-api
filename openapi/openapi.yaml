@@ -1,0 +1,182 @@
+openapi: 3.0.3
+
+info:
+  title: Travel Planner API
+  description: Backend API for managing trips and travel statistics
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:8080
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: token
+
+  schemas:
+    Credentials:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+
+    TripInput:
+      type: object
+      required:
+        - country
+        - start_date
+        - end_date
+      properties:
+        country:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+
+    TripStats:
+      type: object
+      properties:
+        total_days:
+          type: integer
+paths:
+  /register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Credentials"
+      responses:
+        "201":
+          description: User registered successfully
+        "409":
+          description: User already exists
+
+  /login:
+    post:
+      summary: Login and receive auth token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Credentials"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        "404":
+          description: User not found
+        "401":
+          description: Unauthorized
+
+  /trips:
+    get:
+      summary: Get all trips for current user
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of trips
+        "401":
+          description: Unauthorized
+    post:
+      summary: Create a new trip
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripInput"
+      responses:
+        "201":
+          description: Trip created
+        "400":
+          description: Invalid dates
+        "409":
+          description: Trip overlaps existing one
+        "401":
+          description: Unauthorized
+
+  /trips/{id}:
+    put:
+      summary: Update an existing trip
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripInput"
+      responses:
+        "200":
+          description: Trip updated
+        "400":
+          description: Invalid dates
+        "404":
+          description: Trip not found
+        "409":
+          description: Trip overlaps existing one
+        "401":
+          description: Unauthorized
+
+    delete:
+      summary: Delete a trip
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Trip deleted
+        "404":
+          description: Trip not found
+        "401":
+          description: Unauthorized
+
+  /trips/stats:
+    get:
+      summary: Get trip statistics
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Trip statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripStats"
+        "401":
+          description: Unauthorized
